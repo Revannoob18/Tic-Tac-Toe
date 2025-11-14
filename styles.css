@@ -1,0 +1,119 @@
+:root{
+  --bg1:#0f1724;
+  --card:#0b1220;
+  --accent:#7c5cff;
+  --muted:#94a3b8;
+  --glass: rgba(255,255,255,0.03);
+  --win:#22c55e33;
+  --gap: 12px;
+  --radius: 14px;
+  --ui-padding: 12px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  background: radial-gradient(1200px 600px at 10% 10%, #071226 0%, var(--bg1) 25%), linear-gradient(180deg,#071428, #071728);
+  color:#e6eef8; -webkit-font-smoothing:antialiased; display:flex; align-items:center; justify-content:center;
+  padding:32px;
+}
+.app{width:100%; max-width:980px}
+.panel{display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:20px}
+.title{font-size:clamp(1.2rem, 1.8vw, 1.8rem); margin:0}
+.subtitle{margin:0; color:var(--muted); font-size:0.9rem}
+.controls{display:flex; align-items:center; gap:16px}
+.controls .mode{display:flex; gap:8px; align-items:center}
+.controls select{background:transparent; color:inherit; border:1px solid rgba(255,255,255,0.06); padding:8px 10px; border-radius:10px}
+.small{padding:8px 10px; border-radius:10px; background:transparent; border:1px solid rgba(255,255,255,0.04); color:var(--muted); cursor:pointer}
+.small.active{background:linear-gradient(90deg,var(--accent),#5b9cfe); color:white; border:0}
+.scoreboard{display:flex; gap:12px; align-items:center}
+.score{background:var(--glass); padding:8px 12px; border-radius:10px; display:flex; gap:8px; align-items:baseline}
+.score span{font-weight:700; font-size:1.15rem}
+.buttons button{background:linear-gradient(90deg,var(--accent),#5b9cfe); border:0; color:white; padding:8px 12px; border-radius:8px; cursor:pointer; box-shadow:0 6px 18px rgba(124,92,255,0.14);}
+.buttons .muted{background:transparent; border:1px solid rgba(255,255,255,0.04); color:var(--muted)}
+
+/* Improved button/focus styles */
+.buttons button, .small, .mode select, #overlay .overlay-actions button{transition:transform .12s ease, box-shadow .12s ease, opacity .12s ease}
+.buttons button:active, .small:active{transform:translateY(1px) scale(.995)}
+.buttons button:focus, .small:focus, .mode select:focus, #overlay .overlay-actions button:focus{outline:2px solid rgba(124,92,255,0.22); outline-offset:3px}
+
+
+.board-wrap{display:flex; gap:20px; align-items:flex-start}
+.board{width:min(82vmin,480px); height:min(82vmin,480px); background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent); border-radius:var(--radius); display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); gap:var(--gap); padding:var(--ui-padding); box-shadow:inset 0 1px 0 rgba(255,255,255,0.02), 0 10px 30px rgba(2,6,23,0.6)}
+.cell{background:rgba(255,255,255,0.02); border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:clamp(2rem,6vmin,3.6rem); font-weight:800; color:rgba(230,238,248,0.95); cursor:pointer; position:relative; transition:transform .14s ease, background .14s; min-height:0}
+.cell:hover{transform:translateY(-4px) scale(1.02)}
+.cell.empty::after{content:attr(data-preview); position:absolute; font-size:clamp(1.6rem,4vmin,2.6rem); color:rgba(230,238,248,0.12); opacity:0; transition:opacity .16s ease, transform .16s ease}
+.cell.empty:hover::after{opacity:1; transform:translateY(-6px)}
+.cell.placed{animation:pop .16s cubic-bezier(.2,.9,.3,1)}
+
+@keyframes pop{0%{transform:scale(.6); opacity:0}50%{transform:scale(1.08); opacity:1}100%{transform:scale(1); opacity:1}}
+.cell.x{color:#ffb86b; text-shadow:0 6px 22px rgba(255,184,107,0.08)}
+.cell.o{color:#7c5cff; text-shadow:0 6px 22px rgba(124,92,255,0.08)}
+.cell.win{background:var(--win); box-shadow:0 6px 20px rgba(34,197,94,0.08); transform:scale(1.03)}
+
+.info{display:flex; flex-direction:column; gap:10px; color:var(--muted)}
+.turn{background:var(--glass); padding:10px 14px; border-radius:10px}
+.message{min-height:36px; padding:10px 14px; border-radius:10px; background:rgba(255,255,255,0.02)}
+.footer{margin-top:18px; color:var(--muted); text-align:center}
+
+/* Overlay */
+.overlay{position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:linear-gradient(180deg, rgba(2,6,23,0.6), rgba(2,6,23,0.4)); z-index:60}
+.overlay.hidden{display:none}
+.overlay-card{background:var(--card); padding:22px; border-radius:14px; box-shadow:0 20px 50px rgba(2,6,23,0.6); min-width:280px; text-align:center}
+.overlay-card h2{margin:0 0 8px 0}
+.overlay-msg{margin:0 0 18px 0; color:var(--muted)}
+.overlay-actions{display:flex; gap:10px; justify-content:center}
+.overlay-actions button{padding:8px 14px; border-radius:10px}
+
+/* Screen reader helper */
+.sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0}
+
+@media (max-width:720px){
+  .board{width:300px; height:300px}
+  .panel{flex-direction:column; align-items:flex-start}
+  .board-wrap{flex-direction:column; align-items:center}
+}
+
+/* Light theme overrides when .light is set on body */
+body.light{
+  color:#0b1724;
+  background: linear-gradient(180deg,#f7fbff,#eaf2ff);
+}
+body.light .title{color:#0b1724}
+body.light .subtitle{color:#46607a}
+body.light .score{background:rgba(11,17,32,0.03); color:#0b1724}
+body.light .panel, body.light .board{box-shadow:0 6px 18px rgba(15,23,36,0.04)}
+body.light .cell{background:rgba(11,17,32,0.02); color:#0b1724}
+body.light .cell.x{color:#b65d00}
+body.light .cell.o{color:#4f3bd6}
+body.light .buttons .muted{background:transparent}
+
+/* confetti piece */
+.confetti-piece{position:fixed; width:8px; height:12px; opacity:0.95; pointer-events:none; transform-origin:center; z-index:9999}
+
+/* Additional responsive rules */
+@media (max-width:900px){
+  body{padding:20px}
+  .panel{flex-direction:row; align-items:center}
+  .board-wrap{flex-direction:column; align-items:center}
+  .info{width:100%; display:flex; flex-direction:row; justify-content:space-between}
+  .controls summary.controls-summary{display:none}
+}
+
+@media (max-width:520px){
+  .controls{flex-direction:column; gap:10px}
+  .controls summary.controls-summary{display:block; cursor:pointer; color:var(--muted); background:transparent; border-radius:10px; padding:8px 10px}
+  .controls > .buttons{width:100%; display:flex; gap:8px; justify-content:space-between}
+  .buttons button{flex:1}
+  .scoreboard{order:2; width:100%; justify-content:space-between}
+  .board{width:min(92vmin,420px); height:min(92vmin,420px)}
+  .title{font-size:1.2rem}
+  .subtitle{font-size:0.85rem}
+}
+
+/* Remove hover preview on touch devices */
+@media (hover: none){
+  .cell.empty::after{display:none}
+}
+
+
